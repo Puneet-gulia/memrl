@@ -32,55 +32,70 @@ logger = logging.getLogger("memrl.agents.q_learning")
 
 
 class StateDiscretiser:
-    """Discretise continuous observations into a single integer state index.
+    """Discretise continuous observations into a compact, partitioned state index.
 
-    Features and their bins:
-        0: step_type         — 2 bins (FACT/QUERY)
-        1: noisy_importance  — importance_bins
-        2: topic_frequency   — frequency_bins
-        3: query_similarity  — similarity_bins
-        4: utilisation       — utilisation_bins
-        5: weakest_age       — age_bins
-        6: weakest_usage     — age_bins  (reuse same count)
-        7: best_relevance    — relevance_bins
-        8: relevance_gap     — relevance_bins
+    Separates FACT states (governed by fact importance, topic frequency,
+    query similarity, utilisation, weakest age/usage) from QUERY states
+    (governed by retrieval relevance, relevance gap, topic frequency, utilisation).
+    Avoids cartesian product inflation across inactive mode dimensions.
     """
 
     def __init__(self, config: AgentConfig):
-        self.bins = [
-            2,  # step_type
+        self.config = config
+
+        # Fact bins: [importance, frequency, similarity, utilisation, age, usage]
+        self.fact_bins = [
             config.importance_bins,
             config.frequency_bins,
             config.similarity_bins,
             config.utilisation_bins,
             config.age_bins,
             config.age_bins,
-            config.relevance_bins,
-            config.relevance_bins,
         ]
-        # Total number of discrete states
-        self.num_states = 1
-        for b in self.bins:
-            self.num_states *= b
+        self.num_fact_states = 1
+        for b in self.fact_bins:
+            self.num_fact_states *= b
+
+        # Query bins: [best_relevance, relevance_gap, frequency, utilisation]
+        self.query_bins = [
+            config.relevance_bins,
+            config.relevance_bins,
+            config.frequency_bins,
+            config.utilisation_bins,
+        ]
+        self.num_query_states = 1
+        for b in self.query_bins:
+            self.num_query_states *= b
+
+        self.num_states = self.num_fact_states + self.num_query_states
 
     def discretise(self, obs: np.ndarray) -> int:
-        """Map a continuous observation vector to an integer state."""
-        indices = []
-        for i, num_bins in enumerate(self.bins):
-            val = float(obs[i])
-            # Map [0, 1] to bin index
-            bin_idx = int(val * (num_bins - 1) + 0.5)
-            bin_idx = max(0, min(num_bins - 1, bin_idx))
-            indices.append(bin_idx)
+        """Map observation vector to an integer state index."""
+        step_type = int(obs[0] + 0.5)
 
-        # Compute flat index (mixed-radix)
-        state = 0
-        multiplier = 1
-        for i in reversed(range(len(self.bins))):
-            state += indices[i] * multiplier
-            multiplier *= self.bins[i]
+        if step_type == 0:  # FACT step
+            vals = [obs[1], obs[2], obs[3], obs[4], obs[5], obs[6]]
+            state = 0
+            multiplier = 1
+            for i in reversed(range(len(self.fact_bins))):
+                b = self.fact_bins[i]
+                v = float(vals[i])
+                bin_idx = max(0, min(b - 1, int(v * (b - 1) + 0.5)))
+                state += bin_idx * multiplier
+                multiplier *= b
+            return state
 
-        return state
+        else:  # QUERY step
+            vals = [obs[7], obs[8], obs[2], obs[4]]
+            state = 0
+            multiplier = 1
+            for i in reversed(range(len(self.query_bins))):
+                b = self.query_bins[i]
+                v = float(vals[i])
+                bin_idx = max(0, min(b - 1, int(v * (b - 1) + 0.5)))
+                state += bin_idx * multiplier
+                multiplier *= b
+            return self.num_fact_states + state
 
 
 class QLearningAgent:
@@ -330,6 +345,18 @@ class QLearningAgent:
         obs = np.zeros(9, dtype=np.float32)
         obs[0] = 1.0  # QUERY step
         obs[4] = memory_store.count() / max(1, memory_store.capacity)
+
+        if memory_store.count() > 0:
+            results = memory_store.search_by_text(query, top_k=2)
+            if results:
+                q_words = set(query.lower().split())
+                w1 = len(q_words & set(results[0].text.lower().split())) / max(1, len(q_words))
+                obs[7] = min(1.0, w1 + 0.3)
+                if len(results) > 1:
+                    w2 = len(q_words & set(results[1].text.lower().split())) / max(1, len(q_words))
+                    obs[8] = max(0.0, obs[7] - min(1.0, w2 + 0.3))
+                else:
+                    obs[8] = obs[7]
 
         mask = np.zeros(NUM_ACTIONS, dtype=np.int8)
         mask[Action.RETRIEVE_0] = 1

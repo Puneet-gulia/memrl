@@ -32,7 +32,8 @@ def evaluate_all(
 
     Returns a DataFrame with aggregated metrics per strategy.
     """
-    seeds = seeds or list(range(num_episodes))
+    # Use dedicated holdout evaluation seeds (10000+) to guarantee no training data leakage
+    seeds = seeds or [10000 + i for i in range(num_episodes)]
     env = InfoStreamEnv(env_config=env_config, reward_config=reward_config)
 
     results = []
@@ -47,7 +48,7 @@ def evaluate_all(
             def policy_fn(obs, info, _s=strategy):
                 return _s.select_action(obs, info)
 
-            m, _ = run_episode(env, policy_fn, seed=seed)
+            m, _ = run_episode(env, policy_fn, seed=seed, strategy=strategy)
             metrics_list.append(m)
 
         agg = aggregate_metrics(metrics_list)
@@ -70,7 +71,7 @@ def evaluate_all(
         def policy_fn(obs, info, _a=agent):
             return _a.select_action(obs, greedy=True)
 
-        m, _ = run_episode(env, policy_fn, seed=seed)
+        m, _ = run_episode(env, policy_fn, seed=seed, strategy=None)
         metrics_list.append(m)
 
     agg = aggregate_metrics(metrics_list)
@@ -79,24 +80,32 @@ def evaluate_all(
 
     df = pd.DataFrame(results)
 
-    # Compute performance relative to oracle
+    # Compute performance relative to oracle using normalized score
+    # Normalized Reward: (R - R_no_mem) / (R_oracle - R_no_mem) where No Memory = 0.0, Oracle = 1.0
     oracle_rows = df[df["strategy"] == "oracle"]
-    if not oracle_rows.empty:
+    no_mem_rows = df[df["strategy"] == "no_memory"]
+
+    if not oracle_rows.empty and not no_mem_rows.empty:
         oracle_reward = float(oracle_rows["total_reward_mean"].iloc[0])
+        no_mem_reward = float(no_mem_rows["total_reward_mean"].iloc[0])
         oracle_success = float(oracle_rows["task_success_rate_mean"].iloc[0])
 
-        if abs(oracle_reward) > 1e-6:
-            df["relative_to_oracle_reward"] = df["total_reward_mean"] / oracle_reward
+        denom = oracle_reward - no_mem_reward
+        if abs(denom) > 1e-6:
+            df["normalized_reward"] = (df["total_reward_mean"] - no_mem_reward) / denom
         else:
-            df["relative_to_oracle_reward"] = 1.0
+            df["normalized_reward"] = 1.0
 
         if oracle_success > 1e-6:
             df["relative_to_oracle_success"] = df["task_success_rate_mean"] / oracle_success
         else:
             df["relative_to_oracle_success"] = 1.0
+
+        df["oracle_reward_gap"] = df["total_reward_mean"] - oracle_reward
     else:
-        df["relative_to_oracle_reward"] = 1.0
+        df["normalized_reward"] = 1.0
         df["relative_to_oracle_success"] = 1.0
+        df["oracle_reward_gap"] = 0.0
 
     return df
 

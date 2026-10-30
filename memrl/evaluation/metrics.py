@@ -108,6 +108,7 @@ def run_episode(
     env: InfoStreamEnv,
     policy_fn: Callable[[dict[str, np.ndarray], dict[str, Any]], int],
     seed: Optional[int] = None,
+    strategy: Optional[Any] = None,
 ) -> tuple[EpisodeMetrics, list[dict[str, Any]]]:
     """Run a single episode and collect metrics.
 
@@ -115,10 +116,24 @@ def run_episode(
         env: The environment.
         policy_fn: A callable (obs, info) -> action.
         seed: Optional seed for reset.
+        strategy: Optional strategy object (for eviction policy / lookahead).
 
     Returns:
         (metrics, decision_log)
     """
+    if strategy is not None:
+        if hasattr(strategy, "eviction_policy"):
+            env.eviction_policy = strategy.eviction_policy
+        if getattr(strategy, "is_unlimited", False):
+            env._capacity = env.env_config.max_steps
+        else:
+            env._capacity = env.env_config.memory_capacity
+        if hasattr(strategy, "reset_episode"):
+            strategy.reset_episode(seed=seed, env=env)
+    else:
+        env.eviction_policy = "weakest"
+        env._capacity = env.env_config.memory_capacity
+
     obs, info = env.reset(seed=seed)
     done = False
     total_reward = 0.0
@@ -134,7 +149,7 @@ def run_episode(
     metrics = compute_metrics(
         env.decision_log,
         memory_counts,
-        env.env_config.memory_capacity,
+        env._capacity,
         total_reward,
         len(memory_counts),
     )

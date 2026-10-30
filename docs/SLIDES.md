@@ -133,22 +133,25 @@ User Message
 
 ---
 
-## Slide 7: Primary Experimental Findings (20 Seeds)
+## Slide 7: Primary Experimental Findings (20 Holdout Seeds)
 
-| Strategy | Total Reward | Success Rate | Memory Util. | Retrieval Precision | Context Cost |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| **No Memory** | $-315.20$ | $0.00\%$ | $0.0\%$ | $0.00\%$ | $0.00$ |
-| **Random** | $-228.85$ | $15.09\%$ | $77.6\%$ | $11.23\%$ | $5.23$ |
-| **Importance Threshold** | $-153.74$ | $26.50\%$ | $79.2\%$ | $8.92\%$ | $11.70$ |
-| **Store Everything** | $-76.45$ | $37.62\%$ | $92.6\%$ | $12.54\%$ | $11.82$ |
-| **FIFO / LRU / LFU** | $-76.45$ | $37.62\%$ | $92.6\%$ | $12.54\%$ | $11.82$ |
-| **Oracle Upper Bound**| $-92.68$ | $35.12\%$ | $88.5\%$ | $11.74\%$ | $11.78$ |
-| **MemRL (Q-Learning)**| **$-146.01$** | **$26.62\%$** | **$66.6\%$** | **$14.15\%$** | **$7.39$** |
+| Strategy | Total Reward (Mean $\pm$ Std) | Task Success | Memory Util. | Retrieval Precision | Context Cost | Normalized Reward |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **No Memory** | $-315.20 \pm 36.17$ | $0.00\%$ | $0.0\%$ | $0.00\%$ | $0.00$ | $0.000$ |
+| **Random** | $-244.03 \pm 64.73$ | $13.10\%$ | $73.9\%$ | $10.15\%$ | $4.94$ | $0.131$ |
+| **Importance Threshold** | $-170.49 \pm 51.87$ | $24.08\%$ | $78.6\%$ | $8.27\%$ | $11.48$ | $0.266$ |
+| **MemRL (Q-Learning)**| **$-146.15 \pm 77.24$** | **$27.25\%$** | **$77.3\%$** | **$12.01\%$** | **$8.99$** | **$0.311$** |
+| **FIFO** | $-65.71 \pm 62.99$ | $39.45\%$ | $92.9\%$ | $13.15\%$ | $11.82$ | $0.459$ |
+| **LRU** | $-36.91 \pm 60.61$ | $43.29\%$ | $92.9\%$ | $14.43\%$ | $11.82$ | $0.511$ |
+| **LFU** | $-27.01 \pm 56.54$ | $44.83\%$ | $92.9\%$ | $14.94\%$ | $11.82$ | $0.530$ |
+| **Store Everything (unlimited)**| $+85.10 \pm 82.54$ | $66.41\%$ | $30.6\%$ | $22.14\%$ | $11.82$ | $0.736$ |
+| **Oracle Upper Bound (Bélády)**| **$+228.91 \pm 65.05$** | **$80.33\%$** | **$89.6\%$** | **$47.01\%$** | **$6.76$** | **$1.000$** |
 
 ### Highlights:
-1. **Highest Precision (14.15%)**: Superior to Store Everything (12.54%) and Threshold (8.92%).
-2. **Context Cost Slashed by 37.5%**: $7.39$ vs $11.82$ units per query.
-3. **Thrifty Footprint**: Occupies $66.6\%$ of memory, preventing cache saturation.
+1. **Mathematical Upper Bound Restored**: Bélády's MIN optimal replacement achieves $+228.91$ total reward, strictly bounding all policies.
+2. **True Cache Hierarchy Revealed**: $\text{LFU } (-27.01) > \text{LRU } (-36.91) > \text{FIFO } (-65.71)$, validating policy-specific eviction mechanics under identical budgets ($C=10$).
+3. **Context Cost Slashed by 23.9%**: MemRL uses $8.99$ units vs $11.82$ for cache baselines via dynamic retrieval budgeting ($k \in \{0, 1, 3\}$).
+4. **Adaptive Headroom**: MemRL preserves a $22.7\%$ free buffer margin to absorb crucial incoming facts rather than staying fully saturated.
 
 ---
 

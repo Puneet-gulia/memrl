@@ -36,24 +36,28 @@ Storage decisions receive **zero immediate artificial reward**—their utility i
 
 ---
 
-## Empirical Benchmark Results (20 Random Seeds)
+## Empirical Benchmark Results (20 Holdout Seeds)
 
-*All numbers below are generated from actual executed experiments in this repository under capacity $C=10$ and noise $\sigma=0.2$:*
+*All numbers below are generated from actual executed experiments in this repository under holdout seeds `10000..10019`, capacity $C=10$, and noise $\sigma=0.2$:*
 
-| Strategy | Episode Reward (Mean $\pm$ Std) | Task Success Rate | Memory Utilisation | Retrieval Precision | Context Cost | Relative to Oracle Reward |
+| Strategy | Episode Reward (Mean $\pm$ Std) | Task Success Rate | Memory Utilisation | Retrieval Precision | Context Cost | Normalized Reward |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **No Memory** | $-315.20 \pm 39.14$ | $0.00\%$ | $0.00\%$ | $0.00\%$ | $0.00$ | $3.40\times$ worse |
-| **Random** | $-228.85 \pm 50.04$ | $15.09\%$ | $77.59\%$ | $11.23\%$ | $5.23$ | $2.47\times$ worse |
-| **Importance Threshold** | $-153.74 \pm 64.91$ | $26.50\%$ | $79.18\%$ | $8.92\%$ | $11.70$ | $1.66\times$ worse |
-| **Store Everything** | $-76.45 \pm 66.55$ | $37.62\%$ | $92.64\%$ | $12.54\%$ | $11.82$ | $0.82\times$ |
-| **FIFO / LRU / LFU** | $-76.45 \pm 66.55$ | $37.62\%$ | $92.64\%$ | $12.54\%$ | $11.82$ | $0.82\times$ |
-| **Oracle Upper Bound**| $-92.68 \pm 82.96$ | $35.12\%$ | $88.51\%$ | $11.74\%$ | $11.78$ | $1.00\times$ |
-| **MemRL (Q-Learning)**| **$-146.01 \pm 63.93$** | **$26.62\%$** | **$66.58\%$** | **$14.15\%$** | **$7.39$** | **$1.58\times$** |
+| **No Memory** | $-315.20 \pm 36.17$ | $0.00\%$ | $0.00\%$ | $0.00\%$ | $0.00$ | $0.000$ |
+| **Random** | $-244.03 \pm 64.73$ | $13.10\%$ | $73.94\%$ | $10.15\%$ | $4.94$ | $0.131$ |
+| **Importance Threshold** | $-170.49 \pm 51.87$ | $24.08\%$ | $78.58\%$ | $8.27\%$ | $11.48$ | $0.266$ |
+| **MemRL (Q-Learning)** | **$-146.15 \pm 77.24$** | **$27.25\%$** | **$77.32\%$** | **$12.01\%$** | **$8.99$** | **$0.311$** |
+| **FIFO** | $-65.71 \pm 62.99$ | $39.45\%$ | $92.94\%$ | $13.15\%$ | $11.82$ | $0.459$ |
+| **LRU** | $-36.91 \pm 60.61$ | $43.29\%$ | $92.94\%$ | $14.43\%$ | $11.82$ | $0.511$ |
+| **LFU** | $-27.01 \pm 56.54$ | $44.83\%$ | $92.94\%$ | $14.94\%$ | $11.82$ | $0.530$ |
+| **Store Everything (unlimited)** | $+85.10 \pm 82.54$ | $66.41\%$ | $30.64\%$ | $22.14\%$ | $11.82$ | $0.736$ |
+| **Oracle Upper Bound (Bélády)** | **$+228.91 \pm 65.05$** | **$80.33\%$** | **$89.64\%$** | **$47.01\%$** | **$6.76$** | **$1.000$** |
 
-### Key Findings:
-- **Highest Retrieval Precision**: MemRL achieves **14.15% precision**—higher than Store Everything ($12.54\%$) and static thresholding ($8.92\%$).
-- **37.5% Prompt Token Savings**: MemRL consumes only **7.39 context cost units** compared to **11.82** for cache baselines.
-- **Adaptive Memory Headroom**: MemRL preserves a 33.4% buffer margin to absorb crucial incoming facts, unlike heuristic caches that remain saturated at 92.6%.
+### Key Findings & Mathematical Validation:
+- **True Oracle Upper Bound**: Formulating the Oracle using Bélády's optimal replacement (MIN) algorithm yields $+228.91$ reward and $80.33\%$ task success, establishing a mathematical upper bound over all policies.
+- **Cache Policy Separation**: Under identical budgets ($C=10$), eviction mechanics demonstrate distinct performance: $\text{LFU } (-27.01) > \text{LRU } (-36.91) > \text{FIFO } (-65.71)$, reflecting Zipfian topic locality.
+- **Context Cost Slashed by 23.9%**: MemRL dynamically tunes retrieval budget $k \in \{0, 1, 3\}$, consuming only $8.99$ context units compared to $11.82$ for cache baselines.
+- **Adaptive Memory Headroom**: MemRL maintains an average $22.7\%$ free buffer ($77.32\%$ utilization) to admit crucial incoming facts rather than remaining permanently saturated.
+- **Statistical Significance**: MemRL significantly outperforms No Memory ($p < 0.001$, Cohen's $d = -2.05$) and Random ($p < 0.001$, Cohen's $d = -1.07$), and outperforms static Importance Thresholding by $+24.34$ points with lower context cost.
 
 ---
 

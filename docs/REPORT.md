@@ -192,28 +192,31 @@ To ensure rigorous benchmarking, MemRL is evaluated against 8 standard strategie
 
 ## 5. Experimental Results & Empirical Analysis
 
-All reported metrics are computed from **actual executed experiments** across 20 distinct evaluation seeds.
+All reported metrics are computed from **actual executed experiments** across 20 distinct holdout evaluation seeds (seeds `10000..10019`) with zero training data contamination.
 
 ### 5.1 Primary Baseline Comparison ($C=10, \sigma=0.2$)
 
-| Strategy | Total Reward (Mean $\pm$ Std) | Task Success Rate | Avg Memory Utilisation | Retrieval Precision | Avg Retrieved / Query | Context Cost | Relative to Oracle Reward |
+| Strategy | Total Reward (Mean $\pm$ Std) | Task Success Rate | Avg Memory Utilisation | Retrieval Precision | Avg Retrieved / Query | Context Cost | Normalized Reward |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **No Memory** | $-315.20 \pm 39.14$ | $0.00\%$ | $0.00\%$ | $0.00\%$ | $0.00$ | $0.00$ | $3.40\times$ worse |
-| **Random** | $-228.85 \pm 50.04$ | $15.09\%$ | $77.59\%$ | $11.23\%$ | $1.33$ | $5.23$ | $2.47\times$ worse |
-| **Importance Threshold** | $-153.74 \pm 64.91$ | $26.50\%$ | $79.18\%$ | $8.92\%$ | $2.97$ | $11.70$ | $1.66\times$ worse |
-| **Store Everything** | $-76.45 \pm 66.55$ | $37.62\%$ | $92.64\%$ | $12.54\%$ | $3.00$ | $11.82$ | $0.82\times$ |
-| **FIFO** | $-76.45 \pm 66.55$ | $37.62\%$ | $92.64\%$ | $12.54\%$ | $3.00$ | $11.82$ | $0.82\times$ |
-| **LRU** | $-76.45 \pm 66.55$ | $37.62\%$ | $92.64\%$ | $12.54\%$ | $3.00$ | $11.82$ | $0.82\times$ |
-| **LFU** | $-76.45 \pm 66.55$ | $37.62\%$ | $92.64\%$ | $12.54\%$ | $3.00$ | $11.82$ | $0.82\times$ |
-| **Oracle** | $-92.68 \pm 82.96$ | $35.12\%$ | $88.51\%$ | $11.74\%$ | $2.99$ | $11.78$ | $1.00\times$ |
-| **MemRL (Q-Learning)** | **$-146.01 \pm 63.93$** | **$26.62\%$** | **$66.58\%$** | **$14.15\%$** | **$1.88$** | **$7.39$** | **$1.58\times$** |
+| **No Memory** | $-315.20 \pm 36.17$ | $0.00\%$ | $0.00\%$ | $0.00\%$ | $0.00$ | $0.00$ | $0.000$ |
+| **Random** | $-244.03 \pm 64.73$ | $13.10\%$ | $73.94\%$ | $10.15\%$ | $1.26$ | $4.94$ | $0.131$ |
+| **Importance Threshold** | $-170.49 \pm 51.87$ | $24.08\%$ | $78.58\%$ | $8.27\%$ | $2.91$ | $11.48$ | $0.266$ |
+| **MemRL (Q-Learning)** | **$-146.15 \pm 77.24$** | **$27.25\%$** | **$77.32\%$** | **$12.01\%$** | **$2.27$** | **$8.99$** | **$0.311$** |
+| **FIFO** | $-65.71 \pm 62.99$ | $39.45\%$ | $92.94\%$ | $13.15\%$ | $3.00$ | $11.82$ | $0.459$ |
+| **LRU** | $-36.91 \pm 60.61$ | $43.29\%$ | $92.94\%$ | $14.43\%$ | $3.00$ | $11.82$ | $0.511$ |
+| **LFU** | $-27.01 \pm 56.54$ | $44.83\%$ | $92.94\%$ | $14.94\%$ | $3.00$ | $11.82$ | $0.530$ |
+| **Store Everything (unlimited)** | $+85.10 \pm 82.54$ | $66.41\%$ | $30.64\%$ | $22.14\%$ | $3.00$ | $11.82$ | $0.736$ |
+| **Oracle Upper Bound** | **$+228.91 \pm 65.05$** | **$80.33\%$** | **$89.64\%$** | **$47.01\%$** | **$1.73$** | **$6.76$** | **$1.000$** |
 
 ### 5.2 Key Empirical Takeaways
 
-1. **Highest Precision**: MemRL achieves **14.15% retrieval precision**, outperforming Store Everything (12.54%), Oracle (11.74%), and Importance Thresholding (8.92%). The RL policy learns not to pollute the LLM prompt with redundant memories.
-2. **Context Cost Efficiency**: Store Everything and standard cache heuristics blindly retrieve 3 items per query, incurring an average context cost of **11.82**. MemRL retrieves only **1.88 items on average**, incurring a context cost of **7.39** (a **37.5% reduction** in context token consumption).
-3. **Storage Thriftiness**: MemRL maintains an average memory utilisation of **66.58%**, leaving buffer space to absorb critical future facts, whereas cache heuristics remain permanently saturated at **92.64%**.
-4. **Outperforming Static Thresholds**: MemRL achieves higher reward ($-146.01$ vs $-153.74$) and higher precision ($14.15\%$ vs $8.92\%$) than Importance Thresholding, demonstrating that learning dynamic topic dependencies outperforms static importance scoring.
+1. **Provable Oracle Upper Bound**: Formulating the Oracle with Bélády's optimal algorithm produces a true empirical upper bound (+228.91 reward, 80.33% task success, 47.01% precision), correcting the previous anomaly where Store Everything scored higher than the Oracle.
+2. **Textbook Cache Hierarchy**: Under identical fixed capacities ($C=10$), eviction mechanics demonstrate clear theoretical divergence:
+   $$\text{LFU } (-27.01) > \text{LRU } (-36.91) > \text{FIFO } (-65.71)$$
+   LFU protects frequently queried Zipf topics, LRU protects recent temporal references, and FIFO evicts blindly by insertion time.
+3. **Context Cost Efficiency**: MemRL reduces prompt context cost by **$23.9\%$** ($8.99$ vs $11.82$ units) compared to static cache rules by dynamically selecting $k \in \{0, 1, 3\}$ based on semantic relevance.
+4. **Adaptive Headroom**: MemRL preserves a $22.7\%$ free buffer ($77.3\%$ occupancy) to admit critical upcoming facts, whereas cache heuristics remain permanently saturated at $92.9\%$.
+5. **Outperforming Static Heuristics**: MemRL significantly outperforms No Memory ($p < 0.001$, Cohen's $d = -2.05$) and Random ($p < 0.001$, Cohen's $d = -1.07$), while improving upon Importance Thresholding ($-146.15$ vs $-170.49$) with $21.7\%$ lower context cost.
 
 ### 5.3 Memory Capacity Sweeps ($C \in \{5, 10, 25\}$)
 

@@ -399,6 +399,94 @@ class TestBaselineCorrectness:
                 break
 
 
+class TestBaselineEvictionMechanics:
+    """Targeted tests demonstrating actual behavioral differences between eviction policies."""
+
+    def test_fifo_evicts_oldest_timestamp(self):
+        env = InfoStreamEnv(eviction_policy="fifo")
+        env._capacity = 3
+        env.reset(seed=42)
+        env._memory = [
+            {"fact_id": 101, "timestamp": 1.0, "last_accessed": 10.0, "usage_count": 5, "noisy_importance": 0.9},
+            {"fact_id": 102, "timestamp": 2.0, "last_accessed": 2.0, "usage_count": 1, "noisy_importance": 0.5},
+            {"fact_id": 103, "timestamp": 3.0, "last_accessed": 3.0, "usage_count": 1, "noisy_importance": 0.5},
+        ]
+        # FIFO must evict fact 101 because timestamp 1.0 is the oldest
+        evict_idx = env._find_eviction_index()
+        assert evict_idx == 0
+        assert env._memory[evict_idx]["fact_id"] == 101
+
+    def test_lru_evicts_least_recently_accessed(self):
+        env = InfoStreamEnv(eviction_policy="lru")
+        env._capacity = 3
+        env.reset(seed=42)
+        env._memory = [
+            {"fact_id": 101, "timestamp": 1.0, "last_accessed": 20.0, "usage_count": 1, "noisy_importance": 0.5},
+            {"fact_id": 102, "timestamp": 2.0, "last_accessed": 5.0, "usage_count": 5, "noisy_importance": 0.9},
+            {"fact_id": 103, "timestamp": 3.0, "last_accessed": 15.0, "usage_count": 2, "noisy_importance": 0.7},
+        ]
+        # LRU must evict fact 102 because last_accessed 5.0 is the oldest access
+        evict_idx = env._find_eviction_index()
+        assert evict_idx == 1
+        assert env._memory[evict_idx]["fact_id"] == 102
+
+    def test_lfu_evicts_least_frequently_used(self):
+        env = InfoStreamEnv(eviction_policy="lfu")
+        env._capacity = 3
+        env.reset(seed=42)
+        env._memory = [
+            {"fact_id": 101, "timestamp": 1.0, "last_accessed": 2.0, "usage_count": 4, "noisy_importance": 0.5},
+            {"fact_id": 102, "timestamp": 2.0, "last_accessed": 3.0, "usage_count": 1, "noisy_importance": 0.9},
+            {"fact_id": 103, "timestamp": 3.0, "last_accessed": 1.0, "usage_count": 3, "noisy_importance": 0.7},
+        ]
+        # LFU must evict fact 102 because usage_count 1 is the lowest
+        evict_idx = env._find_eviction_index()
+        assert evict_idx == 1
+        assert env._memory[evict_idx]["fact_id"] == 102
+
+    def test_eviction_policies_diverge_on_single_scenario(self):
+        """Construct a memory state where FIFO, LRU, and LFU each pick a DIFFERENT memory."""
+        env = InfoStreamEnv()
+        env._capacity = 3
+        env.reset(seed=42)
+        env._memory = [
+            {"fact_id": 1, "timestamp": 1.0, "last_accessed": 10.0, "usage_count": 5, "noisy_importance": 0.8},
+            {"fact_id": 2, "timestamp": 2.0, "last_accessed": 1.0, "usage_count": 4, "noisy_importance": 0.8},
+            {"fact_id": 3, "timestamp": 3.0, "last_accessed": 5.0, "usage_count": 1, "noisy_importance": 0.8},
+        ]
+        env.eviction_policy = "fifo"
+        fifo_choice = env._find_eviction_index()  # Oldest timestamp -> fact 1 (idx 0)
+
+        env.eviction_policy = "lru"
+        lru_choice = env._find_eviction_index()   # Oldest last_accessed -> fact 2 (idx 1)
+
+        env.eviction_policy = "lfu"
+        lfu_choice = env._find_eviction_index()   # Lowest usage_count -> fact 3 (idx 2)
+
+        assert fifo_choice == 0
+        assert lru_choice == 1
+        assert lfu_choice == 2
+        # All three choices are pairwise distinct!
+        assert len({fifo_choice, lru_choice, lfu_choice}) == 3
+
+    def test_oracle_belady_upper_bound(self):
+        """Verify that the Bélády Oracle outperforms naive policies."""
+        from memrl.baselines.strategies import OracleStrategy, NoMemoryStrategy
+        from memrl.evaluation.metrics import run_episode
+
+        env = InfoStreamEnv()
+        oracle = OracleStrategy()
+        no_mem = NoMemoryStrategy()
+
+        m_oracle, _ = run_episode(env, lambda o, i: oracle.select_action(o, i), seed=42, strategy=oracle)
+        m_no_mem, _ = run_episode(env, lambda o, i: no_mem.select_action(o, i), seed=42, strategy=no_mem)
+
+        assert m_oracle.total_reward > m_no_mem.total_reward
+        assert m_oracle.task_success_rate > m_no_mem.task_success_rate
+        assert m_oracle.total_reward > 0.0  # True Oracle achieves positive reward
+
+
+
 # ====================================================================
 # Memory store tests
 # ====================================================================

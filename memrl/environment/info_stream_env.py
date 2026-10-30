@@ -91,11 +91,14 @@ class InfoStreamEnv(gym.Env):
         self,
         env_config: Optional[EnvironmentConfig] = None,
         reward_config: Optional[RewardConfig] = None,
+        eviction_policy: str = "weakest",
         render_mode: Optional[str] = None,
     ):
         super().__init__()
         self.env_config = env_config or EnvironmentConfig()
         self.reward_config = reward_config or RewardConfig()
+        self.eviction_policy = eviction_policy
+        self._oracle_eviction_fn = None
         self.render_mode = render_mode
 
         # Spaces
@@ -255,12 +258,27 @@ class InfoStreamEnv(gym.Env):
 
         elif action == Action.REPLACE:
             if len(self._memory) > 0:
-                weakest_idx = self._find_weakest_memory()
-                log_entry["replaced_id"] = self._memory[weakest_idx]["fact_id"]
-                self._memory[weakest_idx] = self._fact_to_memory(fact)
+                evict_idx = self._find_eviction_index()
+                log_entry["replaced_id"] = self._memory[evict_idx]["fact_id"]
+                self._memory[evict_idx] = self._fact_to_memory(fact)
 
         self._decision_log.append(log_entry)
         return 0.0  # No immediate reward for storage decisions
+
+    def _find_eviction_index(self) -> int:
+        """Find the index of the memory to evict based on the active eviction_policy."""
+        if not self._memory:
+            return 0
+        if self.eviction_policy == "fifo":
+            return int(np.argmin([m["timestamp"] for m in self._memory]))
+        elif self.eviction_policy == "lru":
+            return int(np.argmin([m.get("last_accessed", m["timestamp"]) for m in self._memory]))
+        elif self.eviction_policy == "lfu":
+            return int(min(range(len(self._memory)), key=lambda i: (self._memory[i]["usage_count"], self._memory[i]["timestamp"])))
+        elif self.eviction_policy == "oracle" and self._oracle_eviction_fn is not None:
+            return int(self._oracle_eviction_fn(self))
+        else:  # "weakest" (composite heuristic for RL agent)
+            return self._find_weakest_memory()
 
     def _fact_to_memory(self, fact: Fact) -> dict[str, Any]:
         """Convert a Fact to a memory entry."""
@@ -271,6 +289,7 @@ class InfoStreamEnv(gym.Env):
             "importance": fact.importance,
             "noisy_importance": fact.noisy_importance,
             "timestamp": fact.timestamp,
+            "last_accessed": fact.timestamp,
             "usage_count": 0,
             "supersedes": fact.supersedes,
             "is_irrelevant": fact.is_irrelevant,
@@ -316,11 +335,12 @@ class InfoStreamEnv(gym.Env):
         self._ranked_memories = self._rank_memories_for_query(query)
         retrieved = self._ranked_memories[:k]
 
-        # Update usage counts
+        # Update usage counts and recency
         for mem in retrieved:
             for m in self._memory:
                 if m["fact_id"] == mem["fact_id"]:
                     m["usage_count"] += 1
+                    m["last_accessed"] = self._step_count
 
         # Check if any retrieved memory contains a required fact
         retrieved_ids = {m["fact_id"] for m in retrieved}
