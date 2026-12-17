@@ -3,7 +3,7 @@
 
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12-blue.svg)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Tests: 160 Passed](https://img.shields.io/badge/tests-160%20passed-brightgreen.svg)](tests/)
+[![Tests: 101 Passed](https://img.shields.io/badge/tests-101%20passed-brightgreen.svg)](tests/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688.svg)](https://fastapi.tiangolo.com/)
 [![Next.js](https://img.shields.io/badge/Next.js-14.2-black.svg)](https://nextjs.org/)
 
@@ -37,8 +37,8 @@ When a repository is opened, MemRL automatically inspects documentation (`README
 - **Milestones & Tasks**: Open roadmap items, planned milestones, and documented constraints.
 - **Grounded Provenance**: Information is strictly categorized as **documented**, **inferred**, or **unknown**. MemRL never invents missing rationale or unrecorded facts.
 
-### 2. Development Intelligence from Cursor & Antigravity
-Through native hooks (`.cursor/hooks.json`, `.agents/hooks.json`), MemRL continuously captures development activity:
+### 2. Development Intelligence from Cursor, Antigravity, Claude Code & Codex
+Through native hooks (`.cursor/hooks.json`, `.agents/hooks.json`, `.claude/settings.json`, `.codex/hooks.json`) installed via `python3 -m memrl.shared_memory.cli setup --apply`, MemRL continuously captures development activity:
 - File edits, additions, and deletions.
 - Git commits and branch operations.
 - Test suite executions and test outcomes.
@@ -65,13 +65,15 @@ Under the hood, MemRL uses an outcome-driven **tabular Q-learning** memory manag
 
 ## The Dashboard Experience
 
-The Next.js companion interface is organized into five clean, modern views:
+The Next.js companion interface is organized into clean, modern views:
 
 1. **Overview** (`/p/[projectId]`): Project purpose, status indicators, overall progress, tech stack, pending reviews, open tasks, recorded blockers, and resume state.
 2. **Features** (`/p/[projectId]/features`): Complete feature inventory with implementation progress bars, status badges (`implemented`, `proposed`, `unknown`), and supporting evidence.
 3. **Roadmap** (`/p/[projectId]/roadmap`): Visual milestone cards, task progress (`X% complete`), separated open vs. completed task lists, and architectural decisions.
 4. **Activity** (`/p/[projectId]/activity`): Comprehensive development history with session cards, file change breakdowns, and chronological event timelines.
 5. **Ask MemRL** (`/p/[projectId]/ask`): Evidence-backed natural language query interface with citations.
+6. **Continuity** (`/p/[projectId]/continuity`): Project resume, handover, and contributor onboarding briefings with RL-selected coding agent context.
+7. **Knowledge** (`/p/[projectId]/knowledge`): Compiled project knowledge pages with two-step verification and revision history.
 
 ---
 
@@ -105,7 +107,7 @@ The Next.js companion interface is organized into five clean, modern views:
 └────────────────────────────────────────────────────────┘
 ```
 
-For detailed specifications, see [ARCHITECTURE.md](ARCHITECTURE.md).
+For detailed specifications, see [ARCHITECTURE.md](ARCHITECTURE.md), [DEMO_AND_ARCHITECTURE_GUIDE.md](docs/DEMO_AND_ARCHITECTURE_GUIDE.md), and the [Technical Architecture & Demo Guide (PDF)](docs/MemRL_Technical_Architecture_and_Demo_Guide.pdf).
 
 ---
 
@@ -118,8 +120,8 @@ For detailed specifications, see [ARCHITECTURE.md](ARCHITECTURE.md).
 ### 2. Install Package & Dependencies
 ```bash
 # Clone the repository
-git clone https://github.com/puneetgulia/MemRL.git
-cd MemRL
+git clone https://github.com/Puneet-gulia/memrl.git
+cd memrl
 
 # Install Python package in editable mode
 pip install -e ".[dev]"
@@ -138,8 +140,13 @@ python3 -m memrl.shared_memory.cli os
 - **Dashboard**: `http://localhost:3000`
 - **Memory Daemon API**: `http://127.0.0.1:8765`
 
-### 4. Run the Test Suite
-MemRL includes 160 unit and integration tests covering the complete pipeline:
+### 4. Install Hooks in a Target Project (Optional)
+```bash
+python3 -m memrl.shared_memory.cli setup --repo-root /path/to/your/project --apply
+```
+
+### 5. Run the Test Suite
+MemRL includes 101 unit and integration tests covering the complete pipeline:
 ```bash
 pytest tests/ -v
 ```
