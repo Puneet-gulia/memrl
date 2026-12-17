@@ -78,7 +78,7 @@ MemRL operates as an unobtrusive local daemon connecting IDEs, local storage, LL
 
 ## 3. Deep Dive: Reinforcement Learning & The Retrieval Pipeline
 
-The heart of MemRL is its retrieval policy engine located in [`memrl/shared_memory/`](file:///Users/puneetgulia/.gemini/antigravity/scratch/MemRL/memrl/shared_memory/).
+The heart of MemRL is its retrieval policy engine located in [`memrl/shared_memory/`](../memrl/shared_memory/).
 
 ### 3.1 Why Reinforcement Learning for Memory?
 In an active software repository, memory capacity is constrained by prompt context budgets. When an agent asks for context:
@@ -89,7 +89,7 @@ In an active software repository, memory capacity is constrained by prompt conte
   - **Reward**: Explicit feedback (`useful` / `not_useful`), human verification (`accepted` / `rejected`), or indirect downstream success (passing tests, merged PRs).
 
 ### 3.2 The Two-Stage RL Retrieval Algorithm
-Located in [`memrl/shared_memory/research_rl.py`](file:///Users/puneetgulia/.gemini/antigravity/scratch/MemRL/memrl/shared_memory/research_rl.py) and [`memrl/shared_memory/store.py`](file:///Users/puneetgulia/.gemini/antigravity/scratch/MemRL/memrl/shared_memory/store.py):
+Located in [`memrl/shared_memory/research_rl.py`](../memrl/shared_memory/research_rl.py) and [`memrl/shared_memory/store.py`](../memrl/shared_memory/store.py):
 
 ```
 Incoming Query / Task Prompt
@@ -111,13 +111,13 @@ Incoming Query / Task Prompt
 ```
 
 1. **Stage 1 (Similarity Pool)**:
-   [`similarity_pool()`](file:///Users/puneetgulia/.gemini/antigravity/scratch/MemRL/memrl/shared_memory/research_rl.py#L205):
+   [`similarity_pool()`](../memrl/shared_memory/research_rl.py#L205):
    - Computes cosine similarity between query embedding and stored memory vectors:
      $$\text{sim}(q, m) = \frac{\mathbf{v}_q \cdot \mathbf{v}_m}{\|\mathbf{v}_q\| \|\mathbf{v}_m\|}$$
    - Filters candidate items by similarity threshold and keeps the top `candidate_k` items.
 
 2. **Stage 2 (Joint Scoring)**:
-   [`select_memrl()`](file:///Users/puneetgulia/.gemini/antigravity/scratch/MemRL/memrl/shared_memory/research_rl.py#L147):
+   [`select_memrl()`](../memrl/shared_memory/research_rl.py#L147):
    - Combines normalized similarity and Q-value:
      $$\text{score}(m) = w_{\text{sim}} \cdot z(\text{sim}) + w_q \cdot z(Q_m)$$
    - Where $w_{\text{sim}} = 0.5$ and $w_q = 0.5$ by default.
@@ -128,14 +128,14 @@ Incoming Query / Task Prompt
    - For deterministic evaluations, $\epsilon = 0.0$.
 
 4. **One-Step Q-Learning Update**:
-   [`q_learning_update()`](file:///Users/puneetgulia/.gemini/antigravity/scratch/MemRL/memrl/shared_memory/research_rl.py#L90):
+   [`q_learning_update()`](../memrl/shared_memory/research_rl.py#L90):
    When developer feedback arrives:
    $$Q_{t+1}(m) = Q_t(m) + \alpha \cdot \left[ R - Q_t(m) \right]$$
    - Direct feedback (`useful` / `not_useful`): $R \in \{+1.0, -1.0\}$.
    - Indirect feedback (passing automated pytest suites): $R = +0.1$ (`reward_merge_gain`).
 
 ### 3.3 Safe Deterministic Fallback (`hybrid-v1`)
-Located in [`memrl/shared_memory/policies.py`](file:///Users/puneetgulia/.gemini/antigravity/scratch/MemRL/memrl/shared_memory/policies.py):
+Located in [`memrl/shared_memory/policies.py`](../memrl/shared_memory/policies.py):
 If the embedding service is unavailable or similarity threshold produces zero candidates, MemRL immediately falls back to `hybrid-v1`:
 $$\text{score} = \text{WEIGHT}(status) + 3 \times \text{lexical\_matches} + 2 \times \text{type\_bonus} + 2 \times \text{confidence}$$
 - **Status Weights**:
@@ -155,18 +155,18 @@ $$\text{score} = \text{WEIGHT}(status) + 3 \times \text{lexical\_matches} + 2 \t
 
 | File Path | Description & Responsibility | Key Functions / Classes |
 | :--- | :--- | :--- |
-| [`memrl/shared_memory/service.py`](file:///Users/puneetgulia/.gemini/antigravity/scratch/MemRL/memrl/shared_memory/service.py) | **FastAPI Daemon Server (Port 8765)**. Exposes OS REST API endpoints for projects, reviews, roadmap, context, briefings, and knowledge pages. | `create_app()`, `os_reviews()`, `context()`, `os_roadmap()` |
-| [`memrl/shared_memory/store.py`](file:///Users/puneetgulia/.gemini/antigravity/scratch/MemRL/memrl/shared_memory/store.py) | **Central SQLite Memory Store & Context Packing**. Handles connection pooling, table schemas, memory insertion, and prompt budget packing. | `SharedMemoryStore`, `record()`, `context()`, `bootstrap()`, `_pack()` |
-| [`memrl/shared_memory/research_rl.py`](file:///Users/puneetgulia/.gemini/antigravity/scratch/MemRL/memrl/shared_memory/research_rl.py) | **Reinforcement Learning Engine**. Implements cosine scoring, Q-value estimation, epsilon-greedy sampling, and Q-learning updates. | `select_memrl()`, `similarity_pool()`, `q_learning_update()`, `RLConfig` |
-| [`memrl/shared_memory/policies.py`](file:///Users/puneetgulia/.gemini/antigravity/scratch/MemRL/memrl/shared_memory/policies.py) | **Policy Resolver & Fallback Logic**. Implements `hybrid-v1`, `fifo`, and `lru` deterministic scoring algorithms. | `resolve()`, `order()`, `_hybrid()` |
-| [`memrl/shared_memory/knowledge.py`](file:///Users/puneetgulia/.gemini/antigravity/scratch/MemRL/memrl/shared_memory/knowledge.py) | **Knowledge OS & Two-Step Verification**. Compiles knowledge pages, manages review queues, roadmaps, and continuity briefings. | `pending_reviews()`, `confirm_review()`, `create_briefing()`, `home()`, `roadmap()` |
-| [`memrl/shared_memory/mcp.py`](file:///Users/puneetgulia/.gemini/antigravity/scratch/MemRL/memrl/shared_memory/mcp.py) | **Model Context Protocol (MCP) Server**. Exposes stdio tools to Cursor, Claude Code, and Antigravity. | `memory_context`, `memory_search`, `memory_record`, `memory_feedback` |
-| [`memrl/shared_memory/hook.py`](file:///Users/puneetgulia/.gemini/antigravity/scratch/MemRL/memrl/shared_memory/hook.py) | **IDE Lifecycle Hooks Engine**. Intercepts `sessionStart`, `postToolUse`, and `stop` events from editors and injects project context. | `output_for()`, `render_session_context()`, `deliver()` |
-| [`memrl/shared_memory/documents.py`](file:///Users/puneetgulia/.gemini/antigravity/scratch/MemRL/memrl/shared_memory/documents.py) | **Documentation Ingestor & Gemini Blueprint**. Parses `README.md`, `ARCHITECTURE.md`, dependencies, and extracts structured facts. | `ingest_project_docs()`, `_extract_markdown_entities()` |
-| [`memrl/shared_memory/graph.py`](file:///Users/puneetgulia/.gemini/antigravity/scratch/MemRL/memrl/shared_memory/graph.py) | **Semantic Dependency & Repository Graph**. Stores code entities (files, modules, symbols) and relation edges in SQLite. | `structure()`, `search_project()`, `_entities()` |
-| [`memrl/shared_memory/semantic.py`](file:///Users/puneetgulia/.gemini/antigravity/scratch/MemRL/memrl/shared_memory/semantic.py) | **Semantic Linker & Entity Classifier**. Detects features, architectural decisions, and genuine bug reports. | `derive()`, `_is_actual_problem()`, `semantic_pages()` |
-| [`memrl/shared_memory/answer.py`](file:///Users/puneetgulia/.gemini/antigravity/scratch/MemRL/memrl/shared_memory/answer.py) | **Ask MemRL Engine**. Classifies questions (purpose, features, next steps, why), gathers citations, and synthesizes answers. | `answer()`, `_synthesize()` |
-| [`memrl/shared_memory/llm_gemini.py`](file:///Users/puneetgulia/.gemini/antigravity/scratch/MemRL/memrl/shared_memory/llm_gemini.py) | **Gemini LLM Provider Bridge**. Calls Gemini 3.5 Flash for blueprint extraction and grounded synthesis. | `extract_blueprint()`, `synthesize_answer()` |
+| [`memrl/shared_memory/service.py`](../memrl/shared_memory/service.py) | **FastAPI Daemon Server (Port 8765)**. Exposes OS REST API endpoints for projects, reviews, roadmap, context, briefings, and knowledge pages. | `create_app()`, `os_reviews()`, `context()`, `os_roadmap()` |
+| [`memrl/shared_memory/store.py`](../memrl/shared_memory/store.py) | **Central SQLite Memory Store & Context Packing**. Handles connection pooling, table schemas, memory insertion, and prompt budget packing. | `SharedMemoryStore`, `record()`, `context()`, `bootstrap()`, `_pack()` |
+| [`memrl/shared_memory/research_rl.py`](../memrl/shared_memory/research_rl.py) | **Reinforcement Learning Engine**. Implements cosine scoring, Q-value estimation, epsilon-greedy sampling, and Q-learning updates. | `select_memrl()`, `similarity_pool()`, `q_learning_update()`, `RLConfig` |
+| [`memrl/shared_memory/policies.py`](../memrl/shared_memory/policies.py) | **Policy Resolver & Fallback Logic**. Implements `hybrid-v1`, `fifo`, and `lru` deterministic scoring algorithms. | `resolve()`, `order()`, `_hybrid()` |
+| [`memrl/shared_memory/knowledge.py`](../memrl/shared_memory/knowledge.py) | **Knowledge OS & Two-Step Verification**. Compiles knowledge pages, manages review queues, roadmaps, and continuity briefings. | `pending_reviews()`, `confirm_review()`, `create_briefing()`, `home()`, `roadmap()` |
+| [`memrl/shared_memory/mcp.py`](../memrl/shared_memory/mcp.py) | **Model Context Protocol (MCP) Server**. Exposes stdio tools to Cursor, Claude Code, and Antigravity. | `memory_context`, `memory_search`, `memory_record`, `memory_feedback` |
+| [`memrl/shared_memory/hook.py`](../memrl/shared_memory/hook.py) | **IDE Lifecycle Hooks Engine**. Intercepts `sessionStart`, `postToolUse`, and `stop` events from editors and injects project context. | `output_for()`, `render_session_context()`, `deliver()` |
+| [`memrl/shared_memory/documents.py`](../memrl/shared_memory/documents.py) | **Documentation Ingestor & Gemini Blueprint**. Parses `README.md`, `ARCHITECTURE.md`, dependencies, and extracts structured facts. | `ingest_project_docs()`, `_extract_markdown_entities()` |
+| [`memrl/shared_memory/graph.py`](../memrl/shared_memory/graph.py) | **Semantic Dependency & Repository Graph**. Stores code entities (files, modules, symbols) and relation edges in SQLite. | `structure()`, `search_project()`, `_entities()` |
+| [`memrl/shared_memory/semantic.py`](../memrl/shared_memory/semantic.py) | **Semantic Linker & Entity Classifier**. Detects features, architectural decisions, and genuine bug reports. | `derive()`, `_is_actual_problem()`, `semantic_pages()` |
+| [`memrl/shared_memory/answer.py`](../memrl/shared_memory/answer.py) | **Ask MemRL Engine**. Classifies questions (purpose, features, next steps, why), gathers citations, and synthesizes answers. | `answer()`, `_synthesize()` |
+| [`memrl/shared_memory/llm_gemini.py`](../memrl/shared_memory/llm_gemini.py) | **Gemini LLM Provider Bridge**. Calls Gemini 3.5 Flash for blueprint extraction and grounded synthesis. | `extract_blueprint()`, `synthesize_answer()` |
 
 ---
 
@@ -174,14 +174,14 @@ $$\text{score} = \text{WEIGHT}(status) + 3 \times \text{lexical\_matches} + 2 \t
 
 | File Path | Description & Responsibility | Key Components |
 | :--- | :--- | :--- |
-| [`web/app/p/[projectId]/page.tsx`](file:///Users/puneetgulia/.gemini/antigravity/scratch/MemRL/web/app/p/[projectId]/page.tsx) | **Project Mission Control Overview**. Renders KPI summary tiles, Review Center, Delivery Phases, and Architectural Pillars. | `HomePage` |
-| [`web/components/pending-reviews.tsx`](file:///Users/puneetgulia/.gemini/antigravity/scratch/MemRL/web/components/pending-reviews.tsx) | **Developer Review Center Component**. Interactive queue for confirming/rejecting AI proposals and restoring decisions. | `PendingReviews` |
-| [`web/components/continuity-panel.tsx`](file:///Users/puneetgulia/.gemini/antigravity/scratch/MemRL/web/components/continuity-panel.tsx) | **Continuity & Handover Interface**. Generates and edits Resume, Handover, and Onboard Markdown packages. | `ContinuityPanel` |
-| [`web/components/ask-panel.tsx`](file:///Users/puneetgulia/.gemini/antigravity/scratch/MemRL/web/components/ask-panel.tsx) | **Ask MemRL Interactive Assistant**. Q&A interface displaying citations, policy audit info, and 1-click roadmap task creation. | `AskPanel` |
-| [`web/components/interactive-roadmap.tsx`](file:///Users/puneetgulia/.gemini/antigravity/scratch/MemRL/web/components/interactive-roadmap.tsx) | **Milestone Delivery Board**. Tracks phase completion percentages, task statuses (`open`, `accepted`, `done`). | `InteractiveRoadmap` |
-| [`web/components/interactive-features.tsx`](file:///Users/puneetgulia/.gemini/antigravity/scratch/MemRL/web/components/interactive-features.tsx) | **Feature Inventory Matrix**. Live progress bars tracking implemented vs. proposed capabilities. | `InteractiveFeatures` |
-| [`web/components/graph-view.tsx`](file:///Users/puneetgulia/.gemini/antigravity/scratch/MemRL/web/components/graph-view.tsx) | **Visual Knowledge Graph**. Interactive ReactFlow graph showing relations between files, modules, and decisions. | `GraphView` |
-| [`web/lib/api.ts`](file:///Users/puneetgulia/.gemini/antigravity/scratch/MemRL/web/lib/api.ts) | **Frontend API Client**. Typed fetch wrapper connecting Next.js server components to the MemRL daemon. | `memrl()`, `projects()` |
+| [`web/app/p/[projectId]/page.tsx`](../web/app/p/[projectId]/page.tsx) | **Project Mission Control Overview**. Renders KPI summary tiles, Review Center, Delivery Phases, and Architectural Pillars. | `HomePage` |
+| [`web/components/pending-reviews.tsx`](../web/components/pending-reviews.tsx) | **Developer Review Center Component**. Interactive queue for confirming/rejecting AI proposals and restoring decisions. | `PendingReviews` |
+| [`web/components/continuity-panel.tsx`](../web/components/continuity-panel.tsx) | **Continuity & Handover Interface**. Generates and edits Resume, Handover, and Onboard Markdown packages. | `ContinuityPanel` |
+| [`web/components/ask-panel.tsx`](../web/components/ask-panel.tsx) | **Ask MemRL Interactive Assistant**. Q&A interface displaying citations, policy audit info, and 1-click roadmap task creation. | `AskPanel` |
+| [`web/components/interactive-roadmap.tsx`](../web/components/interactive-roadmap.tsx) | **Milestone Delivery Board**. Tracks phase completion percentages, task statuses (`open`, `accepted`, `done`). | `InteractiveRoadmap` |
+| [`web/components/interactive-features.tsx`](../web/components/interactive-features.tsx) | **Feature Inventory Matrix**. Live progress bars tracking implemented vs. proposed capabilities. | `InteractiveFeatures` |
+| [`web/components/graph-view.tsx`](../web/components/graph-view.tsx) | **Visual Knowledge Graph**. Interactive ReactFlow graph showing relations between files, modules, and decisions. | `GraphView` |
+| [`web/lib/api.ts`](../web/lib/api.ts) | **Frontend API Client**. Typed fetch wrapper connecting Next.js server components to the MemRL daemon. | `memrl()`, `projects()` |
 
 ---
 

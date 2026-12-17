@@ -14,34 +14,34 @@ MemRL is a local-first Project Companion for software developers. It understands
 MemRL consists of three primary layers:
 1. **Local-First Persistence & Retrieval Layer**: SQLite database (`shared_memory.sqlite3`) managed by `SharedMemoryStore`, with outcome-driven tabular Q-learning memory retrieval.
 2. **FastAPI Daemon Service**: REST API (`/v1/os/*`, `/v1/events`, `/v1/memory`) providing project lifecycle, document ingestion, semantic compilation, and grounded synthesis.
-3. **Next.js Companion Dashboard**: A polished web application providing the human-facing interface across **Overview**, **Features**, **Roadmap**, **Activity**, and **Ask MemRL**.
+3. **Next.js Companion Dashboard**: A polished web application providing the human-facing interface across **Overview**, **Features**, **Roadmap**, **Activity**, **Ask MemRL**, **Continuity**, and **Knowledge**.
 
 ```
-┌────────────────────────────────────────────────────────┐
-│               Cursor & Antigravity IDEs                │
-│       Hooks (.cursor/hooks.json, .agents/hooks.json)   │
-└──────────────────────────┬─────────────────────────────┘
-                           │ Development Events
-                           ▼
-┌────────────────────────────────────────────────────────┐
-│             MemRL FastAPI Daemon (:8765)               │
-│  ┌───────────────────────┬──────────────────────────┐  │
-│  │ Document Ingestion    │ Semantic Entity Graph    │  │
-│  ├───────────────────────┼──────────────────────────┤  │
-│  │ Two-Step Verification │ Grounded Ask Synthesizer │  │
-│  └───────────────────────┴──────────────────────────┘  │
-│                          │                             │
-│       ┌──────────────────┴──────────────────┐          │
-│       ▼                                     ▼          │
-│  Tabular Q-Learning                 ACID SQLite Store  │
-│  Retrieval Engine                   (WAL Mode)         │
-└──────────────────────────┬─────────────────────────────┘
-                           │ REST / Next.js Proxy
-                           ▼
-┌────────────────────────────────────────────────────────┐
-│              Next.js Dashboard (:3000)                 │
-│  Overview  │  Features  │  Roadmap  │  Activity  │ Ask │
-└────────────────────────────────────────────────────────┘
+┌──────────────────────────────────────────────────────────────────────┐
+│           Cursor, Antigravity, Claude Code & Codex Agents            │
+│  Hooks (.cursor/, .agents/, .claude/, .codex/) & MCP stdio server    │
+└──────────────────────────────────┬───────────────────────────────────┘
+                                   │ Development Events & Context
+                                   ▼
+┌──────────────────────────────────────────────────────────────────────┐
+│                    MemRL FastAPI Daemon (:8765)                      │
+│  ┌───────────────────────┬────────────────────────────────────────┐  │
+│  │ Document Ingestion    │ Semantic Entity Graph                  │  │
+│  ├───────────────────────┼────────────────────────────────────────┤  │
+│  │ Two-Step Verification │ Grounded Ask & Continuity Synthesizer  │  │
+│  └───────────────────────┴────────────────────────────────────────┘  │
+│                                  │                                   │
+│       ┌──────────────────────────┴──────────────────────────┐        │
+│       ▼                                                     ▼        │
+│  Tabular Q-Learning                                 ACID SQLite Store│
+│  Retrieval Engine                                   (WAL Mode)       │
+└──────────────────────────────────┬───────────────────────────────────┘
+                                   │ REST / Next.js Proxy
+                                   ▼
+┌──────────────────────────────────────────────────────────────────────┐
+│                      Next.js Dashboard (:3000)                       │
+│ Overview │ Features │ Roadmap │ Activity │ Ask │ Continuity │ Knowl. │
+└──────────────────────────────────────────────────────────────────────┘
 ```
 
 ---

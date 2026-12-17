@@ -80,31 +80,31 @@ The Next.js companion interface is organized into clean, modern views:
 ## System Architecture
 
 ```
-┌────────────────────────────────────────────────────────┐
-│               Cursor & Antigravity IDEs                │
-│       Hooks (.cursor/hooks.json, .agents/hooks.json)   │
-└──────────────────────────┬─────────────────────────────┘
-                           │ Development Events
-                           ▼
-┌────────────────────────────────────────────────────────┐
-│             MemRL FastAPI Daemon (:8765)               │
-│  ┌───────────────────────┬──────────────────────────┐  │
-│  │ Document Ingestion    │ Semantic Entity Graph    │  │
-│  ├───────────────────────┼──────────────────────────┤  │
-│  │ Two-Step Verification │ Grounded Ask Synthesizer │  │
-│  └───────────────────────┴──────────────────────────┘  │
-│                          │                             │
-│       ┌──────────────────┴──────────────────┐          │
-│       ▼                                     ▼          │
-│  Tabular Q-Learning                 ACID SQLite Store  │
-│  Retrieval Engine                   (WAL Mode)         │
-└──────────────────────────┬─────────────────────────────┘
-                           │ REST / Next.js Proxy
-                           ▼
-┌────────────────────────────────────────────────────────┐
-│              Next.js Dashboard (:3000)                 │
-│  Overview  │  Features  │  Roadmap  │  Activity  │ Ask │
-└────────────────────────────────────────────────────────┘
+┌──────────────────────────────────────────────────────────────────────┐
+│           Cursor, Antigravity, Claude Code & Codex Agents            │
+│  Hooks (.cursor/, .agents/, .claude/, .codex/) & MCP stdio server    │
+└──────────────────────────────────┬───────────────────────────────────┘
+                                   │ Development Events & Context
+                                   ▼
+┌──────────────────────────────────────────────────────────────────────┐
+│                    MemRL FastAPI Daemon (:8765)                      │
+│  ┌───────────────────────┬────────────────────────────────────────┐  │
+│  │ Document Ingestion    │ Semantic Entity Graph                  │  │
+│  ├───────────────────────┼────────────────────────────────────────┤  │
+│  │ Two-Step Verification │ Grounded Ask & Continuity Synthesizer  │  │
+│  └───────────────────────┴────────────────────────────────────────┘  │
+│                                  │                                   │
+│       ┌──────────────────────────┴──────────────────────────┐        │
+│       ▼                                                     ▼        │
+│  Tabular Q-Learning                                 ACID SQLite Store│
+│  Retrieval Engine                                   (WAL Mode)       │
+└──────────────────────────────────┬───────────────────────────────────┘
+                                   │ REST / Next.js Proxy
+                                   ▼
+┌──────────────────────────────────────────────────────────────────────┐
+│                      Next.js Dashboard (:3000)                       │
+│ Overview │ Features │ Roadmap │ Activity │ Ask │ Continuity │ Knowl. │
+└──────────────────────────────────────────────────────────────────────┘
 ```
 
 For detailed specifications, see [ARCHITECTURE.md](ARCHITECTURE.md), [DEMO_AND_ARCHITECTURE_GUIDE.md](docs/DEMO_AND_ARCHITECTURE_GUIDE.md), and the [Technical Architecture & Demo Guide (PDF)](docs/MemRL_Technical_Architecture_and_Demo_Guide.pdf).
@@ -153,11 +153,11 @@ pytest tests/ -v
 
 ---
 
-## Empirical Benchmark Results (Academic Foundation)
+## Empirical Benchmark Results (Historical Research Foundation)
 
-MemRL originated from research on outcome-driven memory management for LLM agents under finite token budgets.
+> **Note:** The table below reports results from the **historical v1 synthetic stream simulation** (archived under [`archive/`](archive/)), which originally validated MemRL's outcome-driven tabular Q-learning formulation under strict capacity constraints. For evaluating the **current shared-memory Project Companion retrieval policy** (`memrl` vs `hybrid-v1`, `fifo`, `lru`) on real project memory and token budgets, run `python3 -m memrl.shared_memory.cli evaluate` (implemented in [`memrl/shared_memory/evaluate.py`](memrl/shared_memory/evaluate.py)).
 
-*Benchmark evaluation across 20 holdout seeds ($C=10, \sigma=0.2$):*
+*Historical v1 simulation benchmark across 20 holdout seeds ($C=10, \sigma=0.2$):*
 
 | Strategy | Episode Reward (Mean $\pm$ Std) | Task Success Rate | Memory Utilisation | Retrieval Precision | Context Cost | Normalized Reward |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
