@@ -1,0 +1,27 @@
+{
+  "experiment": "C_target_interval",
+  "agent_seed": 2,
+  "episodes": 1000,
+  "reward_scale": 1.0,
+  "grad_clip": 1.0,
+  "target_interval": 2000,
+  "lr": 0.001,
+  "batch_size": 64,
+  "replay_capacity": 50000,
+  "hidden": 64,
+  "gamma": 0.99,
+  "capacity": 4,
+  "K": 2,
+  "val_seeds": [
+    5000,
+    5001,
+    5002,
+    5003,
+    5004,
+    5005,
+    5006,
+    5007
+  ],
+  "test_seeds_used": false,
+  "control": "experiments/v3/results/phase2/seed_2"
+}

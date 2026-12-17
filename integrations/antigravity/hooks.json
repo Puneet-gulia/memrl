@@ -1,0 +1,7 @@
+{
+  "memrl-capture": {
+    "SessionStart": [{"type": "command", "command": "python3 -m memrl.shared_memory.hook", "timeout": 2}],
+    "PostToolUse": [{"matcher": ".*", "hooks": [{"type": "command", "command": "python3 -m memrl.shared_memory.hook", "timeout": 2}]}],
+    "Stop": [{"type": "command", "command": "python3 -m memrl.shared_memory.hook", "timeout": 2}]
+  }
+}

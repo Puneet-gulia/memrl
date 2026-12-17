@@ -1,0 +1,1 @@
+{"mcpServers":{"memrl":{"command":"python3","args":["-m","memrl.shared_memory.mcp"],"env":{"MEMRL_PROJECT_ROOT":"REPLACE_WITH_PROJECT_ROOT","MEMRL_TOKEN":"REPLACE_WITH_LOCAL_TOKEN"}}}}

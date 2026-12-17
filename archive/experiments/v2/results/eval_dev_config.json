@@ -1,0 +1,18 @@
+{
+  "memory_capacity": 8,
+  "max_steps": 200,
+  "context_budget": 2,
+  "noise_level": 0.2,
+  "fact_probability": 0.6,
+  "topic_skew": 1.5,
+  "kind_flip_prob": 0.0,
+  "hidden_size": 64,
+  "learning_rate": 0.001,
+  "utility_epochs": 5,
+  "ranker_epochs": 5,
+  "positive_sample_rate": 0.5,
+  "global_seed": 0,
+  "results_dir": "experiments/v2/results",
+  "utility_path": "experiments/v2/results/utility.pt",
+  "ranker_path": "experiments/v2/results/ranker.pt"
+}

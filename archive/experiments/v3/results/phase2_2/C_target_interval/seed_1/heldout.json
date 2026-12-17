@@ -1,0 +1,58 @@
+{
+  "macro": {
+    "success_rate": 0.5143220782838573,
+    "absent_rate": 0.48567792171614255,
+    "retrieval_rate": 0.0
+  },
+  "by_suite": [
+    {
+      "suite": "stationary",
+      "success_rate": 0.5166682690179072,
+      "absent_rate": 0.48333173098209287,
+      "retrieval_rate": 0.0,
+      "reject_share": 0.20757377379393696,
+      "admit_share": 0.04028603081881357,
+      "replace_share": 0.7521401953872495,
+      "readmission_accept_rate": 0.6445837063563116
+    },
+    {
+      "suite": "rare_critical",
+      "success_rate": 0.6063015445844683,
+      "absent_rate": 0.39369845541553145,
+      "retrieval_rate": 0.0,
+      "reject_share": 0.1446695314098629,
+      "admit_share": 0.04092490280335584,
+      "replace_share": 0.8144055657867812,
+      "readmission_accept_rate": 0.7068965517241379
+    },
+    {
+      "suite": "supersession",
+      "success_rate": 0.3850342346042006,
+      "absent_rate": 0.6149657653957994,
+      "retrieval_rate": 0.0,
+      "reject_share": 0.16826826826826827,
+      "admit_share": 0.04004004004004004,
+      "replace_share": 0.7916916916916917,
+      "readmission_accept_rate": 0.7007786429365962
+    },
+    {
+      "suite": "shift",
+      "success_rate": 0.5492842649288533,
+      "absent_rate": 0.4507157350711465,
+      "retrieval_rate": 0.0,
+      "reject_share": 0.20266422615415905,
+      "admit_share": 0.04067520846044336,
+      "replace_share": 0.7566605653853976,
+      "readmission_accept_rate": 0.6976365118174409
+    }
+  ],
+  "margin_mean": 0.0947738661949298,
+  "margin_median": 0.06519317626953125,
+  "q_mean": 14.765039709714147,
+  "q_std": 3.2532379512282374,
+  "grad_clip_fraction": 0.29774997277793724,
+  "grad_pre_mean": 0.8699748821141267,
+  "grad_post_mean": 0.7381019010528311,
+  "train_success_last_100": 0.4915317608550251,
+  "val_final": 0.5035391092161663
+}

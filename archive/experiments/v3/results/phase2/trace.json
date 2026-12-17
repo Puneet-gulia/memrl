@@ -1,0 +1,93 @@
+{
+  "agent": "seed_1",
+  "suite": "stationary",
+  "seed": 0,
+  "decision": {
+    "t": 10,
+    "candidate_id": 6,
+    "attribute": "language",
+    "value": "python",
+    "t_from": 7,
+    "open": true,
+    "readmission": true,
+    "confirmations": 2,
+    "labels": [
+      "reject",
+      "replace:4",
+      "replace:5",
+      "replace:7",
+      "replace:8"
+    ],
+    "chosen": "replace:7",
+    "victim_id": 7,
+    "q_values": [
+      26.270784378051758,
+      26.406108856201172,
+      26.375873565673828,
+      26.44892120361328,
+      26.401779174804688
+    ],
+    "bank": [
+      {
+        "version_id": 4,
+        "attribute": "budget",
+        "value": "high",
+        "t_from": 3,
+        "open": false,
+        "usage": 0,
+        "confirmations": 1,
+        "admitted_at": 3
+      },
+      {
+        "version_id": 5,
+        "attribute": "budget",
+        "value": "low",
+        "t_from": 4,
+        "open": true,
+        "usage": 1,
+        "confirmations": 2,
+        "admitted_at": 4
+      },
+      {
+        "version_id": 7,
+        "attribute": "noise:8",
+        "value": "n8",
+        "t_from": 8,
+        "open": true,
+        "usage": 0,
+        "confirmations": 1,
+        "admitted_at": 8
+      },
+      {
+        "version_id": 8,
+        "attribute": "noise:9",
+        "value": "n9",
+        "t_from": 9,
+        "open": true,
+        "usage": 0,
+        "confirmations": 1,
+        "admitted_at": 9
+      }
+    ],
+    "following": [
+      {
+        "t": 11,
+        "kind": "current",
+        "attribute": "allergy",
+        "outcome": "absent"
+      },
+      {
+        "t": 12,
+        "kind": "current",
+        "attribute": "budget",
+        "outcome": "hit"
+      },
+      {
+        "t": 13,
+        "kind": "current",
+        "attribute": "budget",
+        "outcome": "hit"
+      }
+    ]
+  }
+}

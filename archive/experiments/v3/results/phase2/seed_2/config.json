@@ -1,0 +1,33 @@
+{
+  "agent_seed": 2,
+  "episodes": 1000,
+  "capacity": 4,
+  "K": 2,
+  "gamma": 0.99,
+  "hidden": 64,
+  "lr": 0.001,
+  "batch_size": 64,
+  "replay_capacity": 50000,
+  "target_interval": 250,
+  "grad_clip": 1.0,
+  "epsilon": [
+    1.0,
+    0.05
+  ],
+  "warmup": 500,
+  "train_seeds": [
+    1000,
+    1999
+  ],
+  "val_seeds": [
+    5000,
+    5001,
+    5002,
+    5003,
+    5004,
+    5005,
+    5006,
+    5007
+  ],
+  "test_seeds_used": false
+}

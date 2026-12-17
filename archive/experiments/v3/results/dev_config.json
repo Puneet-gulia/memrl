@@ -1,0 +1,42 @@
+{
+  "seeds": [
+    0,
+    99
+  ],
+  "n_seeds": 100,
+  "suites": [
+    "stationary",
+    "rare_critical",
+    "supersession",
+    "shift"
+  ],
+  "capacities": [
+    4,
+    8,
+    16,
+    32,
+    64
+  ],
+  "retrieval_limits": [
+    1,
+    2,
+    4
+  ],
+  "policies": [
+    "fifo",
+    "lru",
+    "lfu",
+    "unlimited"
+  ],
+  "generator": {
+    "max_steps": 200,
+    "fact_probability": 0.6,
+    "noise_level": 0.2,
+    "topic_skew": 1.5,
+    "kind_flip_prob": 0.0
+  },
+  "operating_K": 2,
+  "operating_C": 4,
+  "meaningful_gap": 0.05,
+  "test_seeds_used": false
+}

@@ -1,0 +1,24 @@
+{
+  "tier": "dev",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "suites": [
+    "stationary",
+    "rare_critical",
+    "supersession",
+    "shift"
+  ],
+  "ranker_sha": "8b8e6c475e7b69f3",
+  "policies": [
+    "none",
+    "random",
+    "fifo",
+    "lru",
+    "lfu",
+    "greedy"
+  ],
+  "csv": "experiments/v2/results/eval_dev.csv"
+}

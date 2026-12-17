@@ -1,0 +1,53 @@
+{
+  "tier": "ideal",
+  "seeds": [
+    50000,
+    50001,
+    50002,
+    50003,
+    50004,
+    50005,
+    50006,
+    50007,
+    50008,
+    50009,
+    50010,
+    50011,
+    50012,
+    50013,
+    50014,
+    50015,
+    50016,
+    50017,
+    50018,
+    50019,
+    50020,
+    50021,
+    50022,
+    50023,
+    50024,
+    50025,
+    50026,
+    50027,
+    50028,
+    50029
+  ],
+  "suites": [
+    "stationary",
+    "rare_critical",
+    "supersession",
+    "shift"
+  ],
+  "ranker_sha": "8b8e6c475e7b69f3",
+  "policies": [
+    "ppo_utility",
+    "ppo_plain",
+    "random",
+    "fifo",
+    "lru",
+    "lfu",
+    "greedy",
+    "none"
+  ],
+  "csv": "experiments/v2/results/eval_ideal.csv"
+}

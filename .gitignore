@@ -41,3 +41,11 @@ trained_policies/
 
 # Logs
 *.log
+.mcp.json
+.cursor/mcp.json
+.agents/mcp_config.json
+.memrl_data/
+.env
+.env.*
+*.sqlite3
+daemon.token

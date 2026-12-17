@@ -1,0 +1,254 @@
+{
+  "seeds": [
+    0,
+    99
+  ],
+  "capacity": 4,
+  "K": 2,
+  "test_seeds_used": false,
+  "baselines_source": "experiments/v3/results/dev_summary.json",
+  "baselines": [
+    {
+      "policy": "fifo",
+      "suite": "stationary",
+      "success_rate": 0.5516852083763708,
+      "absent_rate": 0.4483147916236291,
+      "retrieval_rate": 0.0
+    },
+    {
+      "policy": "fifo",
+      "suite": "rare_critical",
+      "success_rate": 0.6394199568425095,
+      "absent_rate": 0.3605800431574909,
+      "retrieval_rate": 0.0
+    },
+    {
+      "policy": "fifo",
+      "suite": "supersession",
+      "success_rate": 0.4438850736801139,
+      "absent_rate": 0.556114926319886,
+      "retrieval_rate": 0.0
+    },
+    {
+      "policy": "fifo",
+      "suite": "shift",
+      "success_rate": 0.5735489763846092,
+      "absent_rate": 0.4264510236153907,
+      "retrieval_rate": 0.0
+    },
+    {
+      "policy": "lru",
+      "suite": "stationary",
+      "success_rate": 0.5690428535991425,
+      "absent_rate": 0.43095714640085736,
+      "retrieval_rate": 0.0
+    },
+    {
+      "policy": "lru",
+      "suite": "rare_critical",
+      "success_rate": 0.6625052531830149,
+      "absent_rate": 0.3374947468169854,
+      "retrieval_rate": 0.0
+    },
+    {
+      "policy": "lru",
+      "suite": "supersession",
+      "success_rate": 0.455049073473923,
+      "absent_rate": 0.5449509265260769,
+      "retrieval_rate": 0.0
+    },
+    {
+      "policy": "lru",
+      "suite": "shift",
+      "success_rate": 0.5957684526473784,
+      "absent_rate": 0.40423154735262157,
+      "retrieval_rate": 0.0
+    },
+    {
+      "policy": "lfu",
+      "suite": "stationary",
+      "success_rate": 0.34657224087701133,
+      "absent_rate": 0.653427759122989,
+      "retrieval_rate": 0.0
+    },
+    {
+      "policy": "lfu",
+      "suite": "rare_critical",
+      "success_rate": 0.43540094468334894,
+      "absent_rate": 0.564599055316651,
+      "retrieval_rate": 0.0
+    },
+    {
+      "policy": "lfu",
+      "suite": "supersession",
+      "success_rate": 0.2542290088178438,
+      "absent_rate": 0.7457709911821563,
+      "retrieval_rate": 0.0
+    },
+    {
+      "policy": "lfu",
+      "suite": "shift",
+      "success_rate": 0.31972431106319055,
+      "absent_rate": 0.6802756889368093,
+      "retrieval_rate": 0.0
+    }
+  ],
+  "double_dqn": [
+    {
+      "policy": "double_dqn",
+      "agent": "seed_0",
+      "suite": "rare_critical",
+      "success_rate": 0.5432910492690051,
+      "absent_rate": 0.4567089507309949,
+      "retrieval_rate": 0.0,
+      "reject_share": 0.08211642328465693,
+      "admit_share": 0.040008001600320066,
+      "replace_share": 0.8778755751150229,
+      "readmission_offers": 15.0,
+      "readmission_accepts": 12.9
+    },
+    {
+      "policy": "double_dqn",
+      "agent": "seed_0",
+      "suite": "shift",
+      "success_rate": 0.42827103106180536,
+      "absent_rate": 0.5717289689381948,
+      "retrieval_rate": 0.0,
+      "reject_share": 0.23786548296825244,
+      "admit_share": 0.03859886133359066,
+      "replace_share": 0.7235356556981569,
+      "readmission_offers": 17.56,
+      "readmission_accepts": 12.68
+    },
+    {
+      "policy": "double_dqn",
+      "agent": "seed_0",
+      "suite": "stationary",
+      "success_rate": 0.47183962913069144,
+      "absent_rate": 0.5281603708693084,
+      "retrieval_rate": 0.0,
+      "reject_share": 0.1710474308300395,
+      "admit_share": 0.039525691699604744,
+      "replace_share": 0.7894268774703557,
+      "readmission_offers": 13.08,
+      "readmission_accepts": 10.42
+    },
+    {
+      "policy": "double_dqn",
+      "agent": "seed_0",
+      "suite": "supersession",
+      "success_rate": 0.33299828588306013,
+      "absent_rate": 0.6670017141169399,
+      "retrieval_rate": 0.0,
+      "reject_share": 0.18530101641907742,
+      "admit_share": 0.03909304143862393,
+      "replace_share": 0.7756059421422987,
+      "readmission_offers": 11.41,
+      "readmission_accepts": 8.53
+    },
+    {
+      "policy": "double_dqn",
+      "agent": "seed_1",
+      "suite": "rare_critical",
+      "success_rate": 0.564214712407871,
+      "absent_rate": 0.4357852875921291,
+      "retrieval_rate": 0.0,
+      "reject_share": 0.07454695222405272,
+      "admit_share": 0.04118616144975288,
+      "replace_share": 0.8842668863261943,
+      "readmission_offers": 12.14,
+      "readmission_accepts": 10.07
+    },
+    {
+      "policy": "double_dqn",
+      "agent": "seed_1",
+      "suite": "shift",
+      "success_rate": 0.5206716856400992,
+      "absent_rate": 0.47932831435990075,
+      "retrieval_rate": 0.0,
+      "reject_share": 0.09202143796137122,
+      "admit_share": 0.04044898371928405,
+      "replace_share": 0.8675295783193447,
+      "readmission_offers": 12.82,
+      "readmission_accepts": 11.07
+    },
+    {
+      "policy": "double_dqn",
+      "agent": "seed_1",
+      "suite": "stationary",
+      "success_rate": 0.5115213210308208,
+      "absent_rate": 0.4884786789691792,
+      "retrieval_rate": 0.0,
+      "reject_share": 0.1231818637777109,
+      "admit_share": 0.03982345270338048,
+      "replace_share": 0.8369946835189086,
+      "readmission_offers": 11.57,
+      "readmission_accepts": 9.04
+    },
+    {
+      "policy": "double_dqn",
+      "agent": "seed_1",
+      "suite": "supersession",
+      "success_rate": 0.3762133018476139,
+      "absent_rate": 0.6237866981523865,
+      "retrieval_rate": 0.0,
+      "reject_share": 0.09669953713020728,
+      "admit_share": 0.04024954719259408,
+      "replace_share": 0.8630509156771986,
+      "readmission_offers": 8.47,
+      "readmission_accepts": 6.83
+    },
+    {
+      "policy": "double_dqn",
+      "agent": "seed_2",
+      "suite": "rare_critical",
+      "success_rate": 0.6090164394024388,
+      "absent_rate": 0.39098356059756134,
+      "retrieval_rate": 0.0,
+      "reject_share": 0.20702290076335877,
+      "admit_share": 0.04071246819338423,
+      "replace_share": 0.7522646310432569,
+      "readmission_offers": 13.27,
+      "readmission_accepts": 9.26
+    },
+    {
+      "policy": "double_dqn",
+      "agent": "seed_2",
+      "suite": "shift",
+      "success_rate": 0.4738573715773268,
+      "absent_rate": 0.5261426284226732,
+      "retrieval_rate": 0.0,
+      "reject_share": 0.26644899574552294,
+      "admit_share": 0.03957653111704759,
+      "replace_share": 0.6939744731374295,
+      "readmission_offers": 15.0,
+      "readmission_accepts": 10.85
+    },
+    {
+      "policy": "double_dqn",
+      "agent": "seed_2",
+      "suite": "stationary",
+      "success_rate": 0.48281287393905686,
+      "absent_rate": 0.5171871260609431,
+      "retrieval_rate": 0.0,
+      "reject_share": 0.282081962309303,
+      "admit_share": 0.03988433542726094,
+      "replace_share": 0.678033702263436,
+      "readmission_offers": 12.17,
+      "readmission_accepts": 7.4
+    },
+    {
+      "policy": "double_dqn",
+      "agent": "seed_2",
+      "suite": "supersession",
+      "success_rate": 0.3398413767187515,
+      "absent_rate": 0.6601586232812484,
+      "retrieval_rate": 0.0,
+      "reject_share": 0.29574132492113564,
+      "admit_share": 0.03943217665615142,
+      "replace_share": 0.6648264984227129,
+      "readmission_offers": 10.53,
+      "readmission_accepts": 6.27
+    }
+  ]
+}

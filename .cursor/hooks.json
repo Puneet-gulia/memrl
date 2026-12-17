@@ -1,0 +1,1 @@
+{"version":1,"hooks":{"sessionStart":[{"command":"python3 -m memrl.shared_memory.hook","timeout":2}],"afterFileEdit":[{"command":"python3 -m memrl.shared_memory.hook","timeout":2}],"postToolUse":[{"command":"python3 -m memrl.shared_memory.hook","timeout":2}],"stop":[{"command":"python3 -m memrl.shared_memory.hook","timeout":2,"loop_limit":1}]}}

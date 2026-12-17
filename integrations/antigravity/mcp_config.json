@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "memrl": {
+      "command": "python3",
+      "args": ["-m", "memrl.shared_memory.launch_mcp"],
+      "env": {"MEMRL_PROJECT_ROOT": "REPLACE_WITH_PROJECT_ROOT"},
+      "enabledTools": ["memory_context", "memory_search", "memory_record", "memory_feedback"],
+      "timeoutSeconds": 15
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {"type": "command", "command": "python3 -m memrl.shared_memory.hook", "timeout": 5}
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {"type": "command", "command": "python3 -m memrl.shared_memory.hook", "timeout": 5}
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {"type": "command", "command": "python3 -m memrl.shared_memory.hook", "timeout": 5}
+        ]
+      }
+    ]
+  },
+  "mcpServers": {
+    "memrl": {
+      "command": "python3",
+      "args": ["-m", "memrl.shared_memory.launch_mcp"]
+    }
+  }
+}
